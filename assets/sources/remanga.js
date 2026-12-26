@@ -3,7 +3,7 @@
   const meta={
     "key": "remanga",
     "name": "ReManga",
-    "version": "0.0.10",
+    "version": "0.0.11",
     "minAppVersion": "0.13.6",
     "apiVersion": 2,
     "type": "comic",
@@ -109,7 +109,10 @@
     if(!res?.ok){
       const status=res?.status||0;
       if(profile&&[401,302].includes(status))return null;
-      if(profile&&status===403)fail('Сайт отказал в доступе.','BLOCKED');
+      if(status===403){
+        if(!token)fail('Для этого раздела требуется вход или разрешение ReManga.','LOGIN_REQUIRED');
+        fail('ReManga ограничила доступ. Проверьте разрешения аккаунта на сайте.','BLOCKED');
+      }
       fail('HTTP '+status,status===401?'LOGIN_REQUIRED':status===404?'NOT_FOUND':'HTTP');
     }
     try{return typeof res.body==='string'?JSON.parse(res.body):res.body}
@@ -124,8 +127,8 @@
     return {name:String(user.username||user.nickname||user.name||user.login||meta.name)};
   }
   const account={
-    type:'session',required:true,title:'Вход в '+meta.name,
-    hint:'Откройте меню сайта и войдите либо вставьте свой токен доступа (token или auth:token). Не вводите пароль. Для смены активного аккаунта сначала выйдите из него.',
+    type:'session',required:false,title:'Вход в '+meta.name,
+    hint:'Открытый каталог доступен без входа. Для тайтлов 18+ войдите в аккаунт с доступом на ReManga. Используйте сайт или токен доступа. Не вводите пароль.',
     loginDomains:lib?['auth.hentaicdn.org','auth.lib.social']:[],
     loginUrl:home+'/user/bookmarks',cookieUrl:home+'/',localStorageKeys:keys,
     fields:[{key:'session',label:'Токен доступа своей сессии',secret:true}],
@@ -133,7 +136,7 @@
       const token=sessionFrom(values);
       if(!token)fail('Не удалось прочитать токен. Вставьте только значение токена доступа.','CONFIG');
       const user=await verify(this,token);
-      if(!user)fail('Сайт не подтвердил вход. Повторите авторизацию.','LOGIN_REQUIRED');
+      if(!user)fail('ReManga не подтвердила профиль. Проверьте срок действия токена или войдите через сайт.','LOGIN_REQUIRED');
       this.store.set('session',token);this.store.set('manualConfirmed',true);
       // Android immediately invokes status again inside the same login budget.
       this.store.set('justVerified',{time:Date.now(),name:user.name});
@@ -255,6 +258,7 @@
           used.add(v);
           let id=v;
           if(!lib&&v.startsWith('adult')){
+            if(!omit&&!(await currentSession(ctx)))fail('Для фильтра 18+ войдите в ReManga.','LOGIN_REQUIRED');
             if(!forms)forms=payload(await request(ctx,'/forms/titles/?get=genres&get=categories',true));
             id=forms?.[key]?.find(x=>x.name===row[1])?.id;
             if(!/^\d+$/.test(String(id)))fail('ReManga не вернула «'+row[1]+'» для текущего аккаунта. Снимите этот фильтр.','UNSUPPORTED');
