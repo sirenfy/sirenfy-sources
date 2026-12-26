@@ -1,0 +1,50 @@
+{
+  "name": "Sirenfy Sources",
+  "apiVersion": 2,
+  "sources": [
+    {
+      "key": "hentaihub",
+      "name": "HentaiHub",
+      "version": "0.0.23",
+      "minAppVersion": "0.13.6",
+      "apiVersion": 2,
+      "type": "video",
+      "category": "anime",
+      "description": "Hentai (субтитры)",
+      "file": "hentaihub.js"
+    },
+    {
+      "key": "japaneseasmr",
+      "name": "JapaneseASMR",
+      "version": "0.0.4",
+      "minAppVersion": "0.13.6",
+      "apiVersion": 2,
+      "type": "voice",
+      "category": "asmr",
+      "description": "ASMR и аудио",
+      "file": "japaneseasmr.js"
+    },
+    {
+      "key": "hentailib",
+      "name": "HentaiLib",
+      "version": "0.0.6",
+      "minAppVersion": "0.13.6",
+      "apiVersion": 2,
+      "type": "comic",
+      "category": "doujin",
+      "description": "Додзинси и манга",
+      "file": "hentailib.js"
+    },
+    {
+      "key": "remanga",
+      "name": "ReManga",
+      "version": "0.0.8",
+      "minAppVersion": "0.13.6",
+      "apiVersion": 2,
+      "type": "comic",
+      "category": "doujin",
+      "description": "Манга и манхва",
+      "file": "remanga.js"
+    }
+  ]
+}
