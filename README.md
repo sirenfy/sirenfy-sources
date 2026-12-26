@@ -1,30 +1,32 @@
 # Sirenfy Sources
 
-Самостоятельный каталог для HentaiPark 0.13.6 и новее. Содержит HentaiHub, JapaneseASMR, HentaiLib и ReManga. Для доступа к манге требуется вход на соответствующем сайте.
+I built this catalog for myself, but everyone is welcome to use it. It adds four sites to HentaiPark.
 
-## Подключение
+| Site | Content |
+| --- | --- |
+| ReManga | Manga and manhwa |
+| HentaiHub | Videos with subtitles |
+| HentaiLib | Manga and doujinshi |
+| JapaneseASMR | ASMR and audio |
 
-После первого успешного запуска **Actions → Publish Sirenfy Sources** добавьте в приложение адрес каталога
+## Add the catalog
 
-```
+1. Open the source manager in HentaiPark 0.13.6 or later.
+2. Add the following catalog URL and refresh the source list.
+3. Install the plugins you want. Sign in to ReManga and HentaiLib with your own account to read manga.
+
+```text
 https://raw.githubusercontent.com/sirenfy/sirenfy-sources/sources/index.json
 ```
 
-При смене владельца или имени репозитория замените sirenfy/sirenfy-sources на свой путь. Сначала проверьте, что в браузере открывается JSON с четырьмя плагинами. Если приложение сообщает о повторяющихся ключах, отключите старый каталог с теми же плагинами. Сохраните резервную копию библиотеки перед переносом.
+If you already use my previous catalog, back up your library before switching. Disable the old catalog if you see duplicate plugin IDs.
 
-## Обновление
+## Updates
 
-1. В ветке main измените нужный файл в assets/sources.
-2. Повысьте версию в скрипте и в assets/sources/index.json одним коммитом.
-3. Отправьте коммит в main. GitHub Actions проверит синтаксис, версии и контрольные суммы, затем обновит ветку sources. Вручную её редактировать не нужно.
-4. Обновите каталог в приложении.
+Refresh the catalog in HentaiPark to check for new versions. If you run into a problem, [open an issue](https://github.com/sirenfy/sirenfy-sources/issues) with the site name, plugin version, device, and steps to reproduce it. Please remove passwords, cookies, and access tokens from screenshots and logs.
 
-Публикация использует штатный GITHUB_TOKEN. Не помещайте в репозиторий пароли, файлы cookie или ключи доступа. При ошибке записи проверьте права Actions и правила ветки sources. Повторный запуск доступен через Run workflow.
+## Maintaining the catalog
 
-## Локальная проверка
+Edit the plugin in `assets/sources` and bump its version in both the script and `assets/sources/index.json` in the same commit. Each push to `main` runs [Publish Sirenfy Sources](https://github.com/sirenfy/sirenfy-sources/actions). It checks the scripts and versions, calculates SHA-256 checksums, and publishes the catalog to the `sources` branch. Each download points to a specific commit.
 
-Из корня репозитория с Node.js 20+ в Git Bash выполните
-```sh
-node tools/build.mjs sirenfy/sirenfy-sources "$(git rev-parse HEAD)" /tmp/sirenfy-index.json
-```
-Ссылки на файлы будут работать после отправки коммита на GitHub.
+This is an independent community project. It is not affiliated with HentaiPark or the sites listed above.
