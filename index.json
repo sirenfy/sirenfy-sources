@@ -11,7 +11,7 @@
       "type": "video",
       "category": "anime",
       "description": "Hentai (субтитры)",
-      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/a7dcc4fc6c88daffac18d0f42c23a86809e965a6/assets/sources/hentaihub.js",
+      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/196f94e17d26b97d4b30b6910c1e65b9f915a865/assets/sources/hentaihub.js",
       "sha256": "dbfea7b019da49a1938faa63a6ad3ee986e539688bc03bf09ba72c024db72435"
     },
     {
@@ -23,7 +23,7 @@
       "type": "voice",
       "category": "asmr",
       "description": "ASMR и аудио",
-      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/a7dcc4fc6c88daffac18d0f42c23a86809e965a6/assets/sources/japaneseasmr.js",
+      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/196f94e17d26b97d4b30b6910c1e65b9f915a865/assets/sources/japaneseasmr.js",
       "sha256": "32b3de4326ee1bfbf03d610a9225f302e0f1a8a356b85c25c0dabca87c94b03e"
     },
     {
@@ -35,7 +35,7 @@
       "type": "comic",
       "category": "doujin",
       "description": "Додзинси и манга",
-      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/a7dcc4fc6c88daffac18d0f42c23a86809e965a6/assets/sources/hentailib.js",
+      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/196f94e17d26b97d4b30b6910c1e65b9f915a865/assets/sources/hentailib.js",
       "sha256": "26036eb19d419cf1811e509432d0d8f60781d950caa97ac96282344f93f8b9c7"
     },
     {
@@ -47,7 +47,7 @@
       "type": "comic",
       "category": "doujin",
       "description": "Манга и манхва",
-      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/a7dcc4fc6c88daffac18d0f42c23a86809e965a6/assets/sources/remanga.js",
+      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/196f94e17d26b97d4b30b6910c1e65b9f915a865/assets/sources/remanga.js",
       "sha256": "e068d067130a9a3ecd4d82cc3d16944cbfbbcd8e3d3d6200fa351b9536a844cd"
     }
   ]
