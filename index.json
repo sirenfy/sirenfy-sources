@@ -11,7 +11,7 @@
       "type": "video",
       "category": "anime",
       "description": "Hentai (субтитры)",
-      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/5f4483ecb948b4e292edac2537bec1bf887e9f62/assets/sources/hentaihub.js",
+      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/3dabba556af03d3af6ad8afc31d0fe3ce895ef27/assets/sources/hentaihub.js",
       "sha256": "dbfea7b019da49a1938faa63a6ad3ee986e539688bc03bf09ba72c024db72435"
     },
     {
@@ -23,7 +23,7 @@
       "type": "voice",
       "category": "asmr",
       "description": "ASMR и аудио",
-      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/5f4483ecb948b4e292edac2537bec1bf887e9f62/assets/sources/japaneseasmr.js",
+      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/3dabba556af03d3af6ad8afc31d0fe3ce895ef27/assets/sources/japaneseasmr.js",
       "sha256": "32b3de4326ee1bfbf03d610a9225f302e0f1a8a356b85c25c0dabca87c94b03e"
     },
     {
@@ -35,20 +35,20 @@
       "type": "comic",
       "category": "doujin",
       "description": "Додзинси и манга",
-      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/5f4483ecb948b4e292edac2537bec1bf887e9f62/assets/sources/hentailib.js",
+      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/3dabba556af03d3af6ad8afc31d0fe3ce895ef27/assets/sources/hentailib.js",
       "sha256": "26036eb19d419cf1811e509432d0d8f60781d950caa97ac96282344f93f8b9c7"
     },
     {
       "key": "remanga",
       "name": "ReManga",
-      "version": "0.0.9",
+      "version": "0.0.10",
       "minAppVersion": "0.13.6",
       "apiVersion": 2,
       "type": "comic",
       "category": "doujin",
       "description": "Манга и манхва",
-      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/5f4483ecb948b4e292edac2537bec1bf887e9f62/assets/sources/remanga.js",
-      "sha256": "8fd93dc265eeedf770e1342f3c3dbf85032c85218471bf78f4aa8b39a9a266b9"
+      "url": "https://raw.githubusercontent.com/sirenfy/sirenfy-sources/3dabba556af03d3af6ad8afc31d0fe3ce895ef27/assets/sources/remanga.js",
+      "sha256": "8c6ce3617d073f04ab06559c8b273665685cc7b003753f8033d12436e470e3fa"
     }
   ]
 }
