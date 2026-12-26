@@ -3,7 +3,7 @@
   const meta={
     "key": "remanga",
     "name": "ReManga",
-    "version": "0.0.11",
+    "version": "0.0.12",
     "minAppVersion": "0.13.6",
     "apiVersion": 2,
     "type": "comic",
@@ -13,7 +13,8 @@
 };
   const home='https://remanga.org';
   const lib=false;
-  const dict={"genres": [["3", "Боевые искусства"], ["5", "Гарем"], ["6", "Гендерная интрига"], ["7", "Героическое фэнтези"], ["8", "Детектив"], ["9", "Дзёсэй"], ["10", "Додзинси"], ["11", "Драма"], ["13", "История"], ["14", "Киберпанк"], ["15", "Кодомо"], ["50", "Комедия"], ["17", "Махо-сёдзё"], ["18", "Меха"], ["19", "Мистика"], ["51", "Мурим"], ["20", "Научная фантастика"], ["21", "Повседневность"], ["22", "Постапокалиптика"], ["23", "Приключения"], ["24", "Психология"], ["25", "Романтика"], ["27", "Сверхъестественное"], ["28", "Сёдзё"], ["29", "Сёдзё-ай"], ["30", "Сёнэн"], ["31", "Сёнэн-ай"], ["32", "Спорт"], ["242", "Студенты"], ["33", "Сэйнэн"], ["34", "Трагедия"], ["35", "Триллер"], ["36", "Ужасы"], ["37", "Фантастика"], ["38", "Фэнтези"], ["39", "Школьники"], ["2", "Экшен"], ["16", "Элементы юмора"], ["adultGenre", "Эротика"], ["40", "Этти"], ["41", "Юри"], ["43", "Яой"]], "categories": [["47", "Алхимия"], ["121", "Амнезия"], ["48", "Ангелы"], ["127", "Аниме"], ["26", "Антигерой"], ["49", "Антиутопия"], ["50", "Апокалипсис"], ["117", "Аристократия"], ["51", "Армия"], ["52", "Артефакты"], ["45", "Боги"], ["122", "Бои на мечах"], ["54", "Борьба за власть"], ["55", "Будущее"], ["6", "В цвете"], ["5", "Веб"], ["56", "Вестерн"], ["35", "Видеоигры"], ["57", "Владыка демонов"], ["59", "Волшебные существа"], ["60", "Воспоминания из другого мира"], ["41", "Выживание"], ["63", "ГГ женщина"], ["110", "ГГ имба"], ["64", "ГГ мужчина"], ["123", "ГГ не человек"], ["61", "Геймеры"], ["62", "Гильдии"], ["23", "Горничные"], ["125", "Грузовик-сан"], ["28", "Гяру"], ["15", "Демоны"], ["67", "Дружба"], ["8", "Ёнкома"], ["69", "Жестокий мир"], ["70", "Животные компаньоны"], ["19", "Зверолюди"], ["14", "Зомби"], ["73", "Игровые элементы"], ["115", "Исекай"], ["76", "Космос"], ["36", "Криминал"], ["16", "Кулинария"], ["18", "Культивация"], ["108", "Лоли"], ["78", "Магическая академия"], ["22", "Магия"], ["17", "Медицина"], ["79", "Месть"], ["38", "Монстры"], ["39", "Музыка"], ["80", "Навыки"], ["81", "Наёмники"], ["82", "Насилие / жестокость"], ["824", "Научпоп"], ["83", "Нежить"], ["30", "Ниндзя"], ["40", "Обратный Гарем"], ["31", "Офисные работники"], ["85", "Пародия"], ["86", "Подземелья"], ["87", "Политика"], ["32", "Полиция"], ["43", "Путешествия во времени"], ["88", "Разумные расы"], ["68", "Ранги силы"], ["13", "Реинкарнация"], ["89", "Роботы"], ["90", "Рыцари"], ["33", "Самураи"], ["10", "Сборник"], ["11", "Сингл"], ["91", "Система"], ["93", "Скрытие личности"], ["94", "Спасение мира"], ["25", "Средневековье"], ["92", "Стимпанк"], ["95", "Супер герои"], ["34", "Традиционные игры"], ["109", "Тупой ГГ"], ["111", "Умный ГГ"], ["124", "Упоротость"], ["114", "Управление территорией"], ["126", "Учебное заведение"], ["96", "Учитель / ученик"], ["adultCat", "Хентай"], ["21", "Хикикомори"], ["99", "Шантаж"]], "status": [["5", "Анонс"], ["1", "Закончен"], ["3", "Заморожен"], ["6", "Лицензировано"], ["2", "Продолжается"]]};
+  const dict={"genres": [["3", "Боевые искусства"], ["5", "Гарем"], ["6", "Гендерная интрига"], ["7", "Героическое фэнтези"], ["8", "Детектив"], ["9", "Дзёсэй"], ["10", "Додзинси"], ["11", "Драма"], ["13", "История"], ["14", "Киберпанк"], ["15", "Кодомо"], ["50", "Комедия"], ["17", "Махо-сёдзё"], ["18", "Меха"], ["19", "Мистика"], ["51", "Мурим"], ["20", "Научная фантастика"], ["21", "Повседневность"], ["22", "Постапокалиптика"], ["23", "Приключения"], ["24", "Психология"], ["25", "Романтика"], ["27", "Сверхъестественное"], ["28", "Сёдзё"], ["29", "Сёдзё-ай"], ["30", "Сёнэн"], ["31", "Сёнэн-ай"], ["32", "Спорт"], ["242", "Студенты"], ["33", "Сэйнэн"], ["34", "Трагедия"], ["35", "Триллер"], ["36", "Ужасы"], ["37", "Фантастика"], ["38", "Фэнтези"], ["39", "Школьники"], ["2", "Экшен"], ["16", "Элементы юмора"], ["adultGenre", "Эротика"], ["40", "Этти"], ["41", "Юри"], ["43", "Яой"]], "categories": [["47", "Алхимия"], ["121", "Амнезия"], ["48", "Ангелы"], ["127", "Аниме"], ["26", "Антигерой"], ["49", "Антиутопия"], ["50", "Апокалипсис"], ["117", "Аристократия"], ["51", "Армия"], ["52", "Артефакты"], ["45", "Боги"], ["122", "Бои на мечах"], ["54", "Борьба за власть"], ["55", "Будущее"], ["6", "В цвете"], ["5", "Веб"], ["56", "Вестерн"], ["35", "Видеоигры"], ["57", "Владыка демонов"], ["59", "Волшебные существа"], ["60", "Воспоминания из другого мира"], ["41", "Выживание"], ["63", "ГГ женщина"], ["110", "ГГ имба"], ["64", "ГГ мужчина"], ["123", "ГГ не человек"], ["61", "Геймеры"], ["62", "Гильдии"], ["23", "Горничные"], ["125", "Грузовик-сан"], ["28", "Гяру"], ["15", "Демоны"], ["67", "Дружба"], ["8", "Ёнкома"], ["69", "Жестокий мир"], ["70", "Животные компаньоны"], ["19", "Зверолюди"], ["14", "Зомби"], ["73", "Игровые элементы"], ["115", "Исекай"], ["76", "Космос"], ["36", "Криминал"], ["16", "Кулинария"], ["18", "Культивация"], ["108", "Лоли"], ["78", "Магическая академия"], ["22", "Магия"], ["17", "Медицина"], ["79", "Месть"], ["38", "Монстры"], ["39", "Музыка"], ["80", "Навыки"], ["81", "Наёмники"], ["82", "Насилие / жестокость"], ["824", "Научпоп"], ["83", "Нежить"], ["30", "Ниндзя"], ["40", "Обратный Гарем"], ["31", "Офисные работники"], ["85", "Пародия"], ["86", "Подземелья"], ["87", "Политика"], ["32", "Полиция"], ["43", "Путешествия во времени"], ["88", "Разумные расы"], ["68", "Ранги силы"], ["13", "Реинкарнация"], ["89", "Роботы"], ["90", "Рыцари"], ["33", "Самураи"], ["10", "Сборник"], ["11", "Сингл"], ["91", "Система"], ["93", "Скрытие личности"], ["94", "Спасение мира"], ["25", "Средневеве"], ["92", "Стимпанк"], ["95", "Супер герои"], ["34", "Традиционные игры"], ["109", "Тупой ГГ"], ["111", "Умный ГГ"], ["124", "Упоротость"], ["114", "Управление территорией"], ["126", "Учебное заведение"], ["96", "Учитель / ученик"], ["adultCat", "Хентай"], ["21", "Хикикомори"], ["99", "Шантаж"]], "status": [["5", "Анонс"], ["1", "Закончен"], ["3", "Заморожен"], ["6", "Лицензировано"], ["2", "Продолжается"]]};
+  dict.categories = dict.categories.map(([k, v]) => k === "25" ? [k, "Средневековье"] : [k, v]);
   const enc=encodeURIComponent;
   const pageOf=req=>Math.max(1,Math.floor(Number(req?.page)||1));
   function fail(msg,code='PARSE'){throw Park.error(code,meta.name+' — '+msg)}
@@ -45,14 +46,13 @@
   const cdn=lib?'https://img2h.hentaicdn.org/':home+'/';
   const imageHeaders={Referer:home+'/',Accept:'image/avif,image/webp,image/*,*/*;q=0.8'};
   const payload=j=>j?.content??j?.data??j;
-  const keys=lib?['auth','auth_token','access_token','token']:[];
+  const keys=lib?['auth','auth_token','access_token','token']:['auth:token','token','access_token'];
   const authUrl=api+(lib?'/auth/me':'/users/current/');
   function sessionFrom(values){
     for(const k of ['session',...keys]){
       let v=values?.[k];
       if(typeof v==='string'){
         v=v.trim();
-        // Accept a single named token or the site's cookie pair, never forward the cookie string.
         const pair=v.match(/(?:^|;\s*)(?:auth:|auth%3a)?token\s*=\s*([^;]+)/i);
         if(pair)v=pair[1].trim();
       }
@@ -74,7 +74,6 @@
   async function siteSession(ctx){
     if(!ctx.cookies?.get)return '';
     const jar=await ctx.cookies.get(home+'/');
-    // Legacy ReManga pairs user with token. A user cookie is never proof of login.
     for(const key of ['auth:token','auth%3Atoken','auth%3atoken','token']){
       const v=jar?.[key];
       if(!v)continue;
@@ -89,29 +88,37 @@
   function authHeaders(token){
     return token?{...headers,Authorization:'Bearer '+token}:headers;
   }
-  // Only retry read requests on the site's own HTTPS API. Never follow redirects
-  // carrying the session, and never retry a rejected credential.
   async function apiGet(ctx,url,token,profile=false){
-    const opts={headers:authHeaders(token),followRedirects:false,mode:'native',timeout:profile?10000:12000};
+    const baseOpts={followRedirects:false,timeout:profile?10000:12000};
     const fallback=url.startsWith('https://api.remanga.org/api/');
     const siteUrl=fallback?home+url.slice('https://api.remanga.org'.length):url;
     const mainFirst=fallback&&ctx.config?.useSiteApi===true;
+    const tryReq=(target,withAuth)=>ctx.http.get(target,{
+      ...baseOpts,
+      headers:withAuth?authHeaders(token):headers,
+      mode:withAuth?'native':'auto'
+    });
     let res;
     try{
-      res=await ctx.http.get(mainFirst?siteUrl:url,opts);
+      res=await tryReq(mainFirst?siteUrl:url,!!token);
     }catch(e){
       if(!fallback||!['NETWORK','TIMEOUT'].includes(e?.code))throw e;
     }
-    if(fallback&&(!res||[0,408,500,502,503,504].includes(res.status)||
-       (res.ok&&typeof res.body==='string'&&/^\s*</.test(res.body)))){
-      res=await ctx.http.get(mainFirst?url:siteUrl,opts);
+    const needFallback=fallback&&(!res||[0,403,408,429,500,502,503,504].includes(res.status)||
+      (res.ok&&typeof res.body==='string'&&/^\s*</.test(res.body)));
+    if(needFallback){
+      const alt=mainFirst?url:siteUrl;
+      try{
+        const altRes=await tryReq(alt,false);
+        if(altRes?.ok||!res)res=altRes;
+      }catch(_){}
     }
     if(!res?.ok){
       const status=res?.status||0;
-      if(profile&&[401,302].includes(status))return null;
+      if(profile&&[401,403,404,302].includes(status))return null;
       if(status===403){
         if(!token)fail('Для этого раздела требуется вход или разрешение ReManga.','LOGIN_REQUIRED');
-        fail('ReManga ограничила доступ. Проверьте разрешения аккаунта на сайте.','BLOCKED');
+        fail('ReManga ограничила доступ (HTTP 403). Проверьте токен или сессию на сайте.','BLOCKED');
       }
       fail('HTTP '+status,status===401?'LOGIN_REQUIRED':status===404?'NOT_FOUND':'HTTP');
     }
@@ -120,17 +127,23 @@
   }
   async function verify(ctx,token){
     if(!token)return null;
-    const obj=await apiGet(ctx,authUrl,token,true);
-    if(!obj)return null;
-    const data=payload(obj),user=data?.user?.id?data.user:data?.id?data:data?.profile||data;
-    if(!user?.id&&!user?.user_id)return null;
-    return {name:String(user.username||user.nickname||user.name||user.login||meta.name)};
+    for(const endpoint of [authUrl,'https://api.remanga.org/api/users/current/',home+'/api/v2/users/current/']){
+      try{
+        const obj=await apiGet(ctx,endpoint,token,true);
+        if(!obj)continue;
+        const data=payload(obj),user=data?.user?.id?data.user:data?.id?data:data?.profile||data;
+        if(user?.id||user?.user_id){
+          return {name:String(user.username||user.nickname||user.name||user.login||meta.name)};
+        }
+      }catch(_){}
+    }
+    return null;
   }
   const account={
     type:'session',required:false,title:'Вход в '+meta.name,
     hint:'Открытый каталог доступен без входа. Для тайтлов 18+ войдите в аккаунт с доступом на ReManga. Используйте сайт или токен доступа. Не вводите пароль.',
     loginDomains:lib?['auth.hentaicdn.org','auth.lib.social']:[],
-    loginUrl:home+'/user/bookmarks',cookieUrl:home+'/',localStorageKeys:keys,
+    loginUrl:home+'/',cookieUrl:home+'/',localStorageKeys:keys,
     fields:[{key:'session',label:'Токен доступа своей сессии',secret:true}],
     async login(values){
       const token=sessionFrom(values);
@@ -138,7 +151,6 @@
       const user=await verify(this,token);
       if(!user)fail('ReManga не подтвердила профиль. Проверьте срок действия токена или войдите через сайт.','LOGIN_REQUIRED');
       this.store.set('session',token);this.store.set('manualConfirmed',true);
-      // Android immediately invokes status again inside the same login budget.
       this.store.set('justVerified',{time:Date.now(),name:user.name});
       await this.store.flush();
       return user;
@@ -155,7 +167,6 @@
       const token=manual||await siteSession(this);
       const user=await verify(this,token);
       if(!user&&manual){
-        // A previous manual login must not mask a fresh WebView session.
         const web=await siteSession(this);
         if(web&&web!==manual){
           const active=await verify(this,web);
@@ -367,11 +378,9 @@
         const url=https(raw,servers[0]||cdn);
         if(!url)fail('Не удалось прочитать адрес страницы.');
         const page={url,headers:imageHeaders},u=new URL(url);
-        // Only mirror public file paths between the hosts paired by the API.
         if(!u.search&&!u.hash&&servers.includes(u.origin+'/')){
           const mirrors=[...new Set(servers.map(base=>https(u.pathname,base)))].filter(x=>x&&x!==url&&servers.includes(new URL(x).origin+'/'));
           if(mirrors.length){
-            // ReManga sometimes returns fallback_link in pages even when the main host works.
             if(!lib&&servers.length===2&&u.origin+'/'===servers[1]){
               page.url=mirrors[0];
               page.fallbacks=[url];
