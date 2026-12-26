@@ -3,7 +3,7 @@
   const meta={
     "key": "remanga",
     "name": "ReManga",
-    "version": "0.0.8",
+    "version": "0.0.9",
     "minAppVersion": "0.13.6",
     "apiVersion": 2,
     "type": "comic",
@@ -51,13 +51,16 @@
   function sessionFrom(values){
     for(const k of ['session',...keys]){
       let v=values?.[k];
+      if(typeof v==='string'){
+        v=v.trim().replace(/^auth(?::|%3a)token\s*=\s*/i,'').replace(/;$/,'');
+      }
       if(typeof v==='string'&&k==='session'&&v.includes('%')){
         try{v=decodeURIComponent(v.trim())}catch(_){continue}
       }
       if(typeof v==='string' && /^[{"\[]/.test(v.trim()))try{v=JSON.parse(v)}catch(_){continue}
-      if(v&&typeof v==='object')v=v.token?.access_token||v.auth?.token?.access_token||v.data?.token?.access_token||v.access_token||v.accessToken||v.data?.access_token||v.tokens?.access||v.token;
+      if(v&&typeof v==='object')v=v['auth:token']||v.token?.access_token||v.auth?.token?.access_token||v.data?.token?.access_token||v.access_token||v.accessToken||v.data?.access_token||v.tokens?.access||v.token;
       if(typeof v!=='string')continue;
-      v=v.trim().replace(/^Bearer\s+/i,'');
+      v=v.trim().replace(/^Authorization:\s*(?=Bearer\s)/i,'').replace(/^Bearer\s+/i,'').trim();
       if(v.length>=12&&v.length<=8192&&/^[A-Za-z0-9._~+/=-]+$/.test(v))return v;
     }
     return '';
@@ -65,12 +68,12 @@
   // Android syncs WebView cookies before account.status when storage keys are empty.
   async function currentSession(ctx){
     const manual=ctx.store?.get('session','');
-    if(manual && !ctx.config?.webOnly)return manual;
+    // Respect the old 0.0.8 choice until a new manual sign-in succeeds.
+    if(manual && (!ctx.config?.webOnly || ctx.store.get('manualConfirmed',false)))return manual;
     if(ctx.cookies?.get){
       const jar=await ctx.cookies.get(home+'/');
       let value=jar?.['auth:token']||jar?.['auth%3Atoken']||jar?.['auth%3atoken'];
       if(value){
-        try{value=decodeURIComponent(value)}catch(_){return ''}
         return sessionFrom({session:value});
       }
     }
@@ -113,16 +116,16 @@
   }
   const account={
     type:'session',required:true,title:'Вход в '+meta.name,
-    hint:'Вставьте только действующий токен своей сессии. Пароль не вводите. Для смены активного аккаунта сначала выйдите из него.',
+    hint:'Войдите через сайт или вставьте свой токен доступа. Допускается префикс Bearer. Не вводите пароль. Для смены активного аккаунта сначала выйдите из него.',
     loginDomains:lib?['auth.hentaicdn.org','auth.lib.social']:[],
-    loginUrl:home+(lib?'/ru/front/auth':'/'),cookieUrl:home+'/',localStorageKeys:keys,
+    loginUrl:home+'/auth?no-ads=1',cookieUrl:home+'/',localStorageKeys:keys,
     fields:[{key:'session',label:'Токен доступа своей сессии',secret:true}],
     async login(values){
-      if(this.config?.webOnly)fail('Используйте «Войти через сайт» или отключите «Вход только через сайт».','LOGIN_REQUIRED');
       const token=sessionFrom(values);
+      if(!token)fail('Не удалось прочитать токен. Вставьте только значение токена доступа.','CONFIG');
       const user=await verify(this,token);
       if(!user)fail('Сайт не подтвердил вход. Повторите авторизацию.','LOGIN_REQUIRED');
-      this.store.set('session',token);await this.store.flush();
+      this.store.set('session',token);this.store.set('manualConfirmed',true);await this.store.flush();
       return user;
     },
     async status(){
@@ -131,7 +134,7 @@
       return {loggedIn:!!user,configured:!!token,name:user?.name||''};
     },
     async logout(){
-      this.store.set('session',null);await this.store.flush();
+      this.store.set('session',null);this.store.set('manualConfirmed',null);await this.store.flush();
       await this.cookies.clear(home+'/');
       await this.cookies.clear(api+'/');
     }
@@ -295,7 +298,6 @@
     return [...result.values()].sort((a,b)=>a.order-b.order||a.n-b.n).map(({id,title})=>({id,title}));
   }
   Park.register({...base,account,imageHeaders,homepage:home,domains:['remanga.org','api.remanga.org'],
-    settings:[{key:'webOnly',label:'Вход только через сайт',type:'switch',default:false}],
     feeds:[...base.feeds,{key:'popular',label:'Популярное'}].map(feed=>({...feed,options})),
     searchFilters:options,
     ...(lib?{filterOptions(){return folders(this)}}:{}),
