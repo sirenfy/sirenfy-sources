@@ -1,5 +1,7 @@
 # Sirenfy Sources
 
+**English** · [Русский](./README.ru.md)
+
 I built this catalog for myself, but everyone is welcome to use it. It adds four sites to HentaiPark.
 
 | Site | Content |
