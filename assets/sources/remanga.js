@@ -3,7 +3,7 @@
   const meta={
     "key": "remanga",
     "name": "ReManga",
-    "version": "0.0.12",
+    "version": "0.0.13",
     "minAppVersion": "0.13.6",
     "apiVersion": 2,
     "type": "comic",
