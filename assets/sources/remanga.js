@@ -3,7 +3,7 @@
   const meta={
     "key": "remanga",
     "name": "ReManga",
-    "version": "0.0.9",
+    "version": "0.0.10",
     "minAppVersion": "0.13.6",
     "apiVersion": 2,
     "type": "comic",
@@ -39,12 +39,11 @@
   }
   const base={...meta,homepage:home,network:{mode:'auto',origin:home},imageHeaders:{Referer:home+'/'},
     defaultFeed:'latest',feeds:[{key:'latest',label:'Обновления'}]};
-  const chromeUA='Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36';
-  const headers={Accept:'application/json',Referer:home+'/',Origin:home,'User-Agent':chromeUA,'Accept-Language':'ru-RU,ru;q=0.9,en;q=0.7',...(lib?{'Site-Id':'4'}:{'x-client-name':'web'})};
+  const headers={Accept:'application/json',Referer:home+'/',Origin:home,'Accept-Language':'ru-RU,ru;q=0.9,en;q=0.7',...(lib?{'Site-Id':'4'}:{'x-client-name':'web'})};
   const api=lib?'https://api.cdnlibs.org/api':'https://api.remanga.org/api/v2';
   const homeApi='https://api.remanga.org/api';
   const cdn=lib?'https://img2h.hentaicdn.org/':home+'/';
-  const imageHeaders={Referer:home+'/',Accept:'image/avif,image/webp,image/*,*/*;q=0.8','User-Agent':chromeUA};
+  const imageHeaders={Referer:home+'/',Accept:'image/avif,image/webp,image/*,*/*;q=0.8'};
   const payload=j=>j?.content??j?.data??j;
   const keys=lib?['auth','auth_token','access_token','token']:[];
   const authUrl=api+(lib?'/auth/me':'/users/current/');
@@ -52,32 +51,40 @@
     for(const k of ['session',...keys]){
       let v=values?.[k];
       if(typeof v==='string'){
-        v=v.trim().replace(/^auth(?::|%3a)token\s*=\s*/i,'').replace(/;$/,'');
+        v=v.trim();
+        // Accept a single named token or the site's cookie pair, never forward the cookie string.
+        const pair=v.match(/(?:^|;\s*)(?:auth:|auth%3a)?token\s*=\s*([^;]+)/i);
+        if(pair)v=pair[1].trim();
       }
       if(typeof v==='string'&&k==='session'&&v.includes('%')){
         try{v=decodeURIComponent(v.trim())}catch(_){continue}
       }
       if(typeof v==='string' && /^[{"\[]/.test(v.trim()))try{v=JSON.parse(v)}catch(_){continue}
-      if(v&&typeof v==='object')v=v['auth:token']||v.token?.access_token||v.auth?.token?.access_token||v.data?.token?.access_token||v.access_token||v.accessToken||v.data?.access_token||v.tokens?.access||v.token;
+      if(v&&typeof v==='object')v=v['auth:token']||v['auth%3Atoken']||v.token?.access_token||v.auth?.token?.access_token||v.data?.token?.access_token||v.access_token||v.accessToken||v.data?.access_token||v.tokens?.access||v.token;
       if(typeof v!=='string')continue;
       v=v.trim().replace(/^Authorization:\s*(?=Bearer\s)/i,'').replace(/^Bearer\s+/i,'').trim();
       if(v.length>=12&&v.length<=8192&&/^[A-Za-z0-9._~+/=-]+$/.test(v))return v;
     }
     return '';
   }
-  // Android syncs WebView cookies before account.status when storage keys are empty.
-  async function currentSession(ctx){
+  function savedSession(ctx){
     const manual=ctx.store?.get('session','');
-    // Respect the old 0.0.8 choice until a new manual sign-in succeeds.
-    if(manual && (!ctx.config?.webOnly || ctx.store.get('manualConfirmed',false)))return manual;
-    if(ctx.cookies?.get){
-      const jar=await ctx.cookies.get(home+'/');
-      let value=jar?.['auth:token']||jar?.['auth%3Atoken']||jar?.['auth%3atoken'];
-      if(value){
-        return sessionFrom({session:value});
-      }
+    return manual && (!ctx.config?.webOnly || ctx.store.get('manualConfirmed',false)) ? manual : '';
+  }
+  async function siteSession(ctx){
+    if(!ctx.cookies?.get)return '';
+    const jar=await ctx.cookies.get(home+'/');
+    // Legacy ReManga pairs user with token. A user cookie is never proof of login.
+    for(const key of ['auth:token','auth%3Atoken','auth%3atoken','token']){
+      const v=jar?.[key];
+      if(!v)continue;
+      const token=sessionFrom({session:v});
+      if(token)return token;
     }
     return '';
+  }
+  async function currentSession(ctx){
+    return savedSession(ctx)||await siteSession(ctx);
   }
   function authHeaders(token){
     return token?{...headers,Authorization:'Bearer '+token}:headers;
@@ -85,17 +92,19 @@
   // Only retry read requests on the site's own HTTPS API. Never follow redirects
   // carrying the session, and never retry a rejected credential.
   async function apiGet(ctx,url,token,profile=false){
-    const opts={headers:authHeaders(token),followRedirects:false,mode:'native',timeout:profile?6500:12000};
-    const fallback=!lib&&url.startsWith('https://api.remanga.org/api/v2/');
+    const opts={headers:authHeaders(token),followRedirects:false,mode:'native',timeout:profile?10000:12000};
+    const fallback=url.startsWith('https://api.remanga.org/api/');
+    const siteUrl=fallback?home+url.slice('https://api.remanga.org'.length):url;
+    const mainFirst=fallback&&ctx.config?.useSiteApi===true;
     let res;
     try{
-      res=await ctx.http.get(url,opts);
+      res=await ctx.http.get(mainFirst?siteUrl:url,opts);
     }catch(e){
-      if(!fallback||['CANCELLED','BLOCKED','CONFIG','LOGIN_REQUIRED'].includes(e?.code))throw e;
+      if(!fallback||!['NETWORK','TIMEOUT'].includes(e?.code))throw e;
     }
     if(fallback&&(!res||[0,408,500,502,503,504].includes(res.status)||
        (res.ok&&typeof res.body==='string'&&/^\s*</.test(res.body)))){
-      res=await ctx.http.get(home+url.slice('https://api.remanga.org'.length),opts);
+      res=await ctx.http.get(mainFirst?url:siteUrl,opts);
     }
     if(!res?.ok){
       const status=res?.status||0;
@@ -116,24 +125,48 @@
   }
   const account={
     type:'session',required:true,title:'Вход в '+meta.name,
-    hint:'Войдите через сайт или вставьте свой токен доступа. Допускается префикс Bearer. Не вводите пароль. Для смены активного аккаунта сначала выйдите из него.',
+    hint:'Откройте меню сайта и войдите либо вставьте свой токен доступа (token или auth:token). Не вводите пароль. Для смены активного аккаунта сначала выйдите из него.',
     loginDomains:lib?['auth.hentaicdn.org','auth.lib.social']:[],
-    loginUrl:home+'/auth?no-ads=1',cookieUrl:home+'/',localStorageKeys:keys,
+    loginUrl:home+'/user/bookmarks',cookieUrl:home+'/',localStorageKeys:keys,
     fields:[{key:'session',label:'Токен доступа своей сессии',secret:true}],
     async login(values){
       const token=sessionFrom(values);
       if(!token)fail('Не удалось прочитать токен. Вставьте только значение токена доступа.','CONFIG');
       const user=await verify(this,token);
       if(!user)fail('Сайт не подтвердил вход. Повторите авторизацию.','LOGIN_REQUIRED');
-      this.store.set('session',token);this.store.set('manualConfirmed',true);await this.store.flush();
+      this.store.set('session',token);this.store.set('manualConfirmed',true);
+      // Android immediately invokes status again inside the same login budget.
+      this.store.set('justVerified',{time:Date.now(),name:user.name});
+      await this.store.flush();
       return user;
     },
     async status(){
-      const token=await currentSession(this);
+      const manual=savedSession(this);
+      const recent=this.store?.get('justVerified',null);
+      if(recent){
+        this.store.set('justVerified',null);
+        await this.store.flush();
+        const age=Date.now()-recent.time;
+        if(manual&&age>=0&&age<15000)return {loggedIn:true,configured:true,name:recent.name};
+      }
+      const token=manual||await siteSession(this);
       const user=await verify(this,token);
+      if(!user&&manual){
+        // A previous manual login must not mask a fresh WebView session.
+        const web=await siteSession(this);
+        if(web&&web!==manual){
+          const active=await verify(this,web);
+          if(active){
+            this.store.set('session',null);this.store.set('manualConfirmed',null);
+            await this.store.flush();
+            return {loggedIn:true,configured:true,name:active.name};
+          }
+        }
+      }
       return {loggedIn:!!user,configured:!!token,name:user?.name||''};
     },
     async logout(){
+      this.store.set('justVerified',null);
       this.store.set('session',null);this.store.set('manualConfirmed',null);await this.store.flush();
       await this.cookies.clear(home+'/');
       await this.cookies.clear(api+'/');
@@ -259,7 +292,7 @@
     const page=pageOf(req),q=String(req?.keyword||'').trim();
     const filters=await queryFilters(ctx,req?.filters||req?.options||{});
     const path=lib?'/manga?site_id[]=4&page='+page+(q?'&q='+enc(q):'&sort_by='+(sort==='popular'?'views':'last_chapter_at')+'&sort_type=desc'):
-      (q&&!filters?'/search/?field=titles&query='+enc(q):'/search/catalog/?content=manga'+(q?'&search='+enc(q):'&ordering='+(sort==='popular'?'-views':'-chapter_date')))+'&count=30&page='+page;
+      (q&&!filters?'/search/?field=titles&query='+enc(q):'/search/catalog/?'+(q?'search='+enc(q):'ordering='+(sort==='popular'?'-views':'-chapter_date')))+'&count=30&page='+page;
     const j=await request(ctx,path+filters),rows=list(j);
     const items=rows.filter(o=>!lib||Number(o.site_id??o.site??4)===4).map(card);
     return {items,page,hasNext:rows.length>0&&more(j,page,rows.length,lib?60:30)};
@@ -298,6 +331,7 @@
     return [...result.values()].sort((a,b)=>a.order-b.order||a.n-b.n).map(({id,title})=>({id,title}));
   }
   Park.register({...base,account,imageHeaders,homepage:home,domains:['remanga.org','api.remanga.org'],
+    settings:[{key:'useSiteApi',label:'Подключаться сначала к remanga.org вместо api.remanga.org',type:'switch',default:false}],
     feeds:[...base.feeds,{key:'popular',label:'Популярное'}].map(feed=>({...feed,options})),
     searchFilters:options,
     ...(lib?{filterOptions(){return folders(this)}}:{}),
