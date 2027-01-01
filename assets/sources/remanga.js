@@ -3,7 +3,7 @@
   const meta={
     "key": "remanga",
     "name": "ReManga",
-    "version": "0.0.14",
+    "version": "0.0.15",
     "minAppVersion": "0.13.6",
     "apiVersion": 2,
     "type": "comic",
@@ -45,26 +45,23 @@
   const cdn=lib?'https://img2h.hentaicdn.org/':home+'/';
   const imageHeaders={Referer:home+'/',Accept:'image/avif,image/webp,image/*,*/*;q=0.8'};
   const payload=j=>j?.content??j?.data??j;
-  const keys=lib?['auth','auth_token','access_token','token']:['auth:token','token','access_token'];
-  const authUrl=api+(lib?'/auth/me':'/users/current/');
+  const authUrl=api+'/users/current/';
   function sessionFrom(values){
-    for(const k of ['session',...keys]){
-      let v=values?.[k];
-      if(typeof v==='string'){
-        v=v.trim();
-        const pair=v.match(/(?:^|;\s*)(?:auth:|auth%3a)?token\s*=\s*([^;]+)/i);
-        if(pair)v=pair[1].trim();
-      }
-      if(typeof v==='string'&&k==='session'&&v.includes('%')){
-        try{v=decodeURIComponent(v.trim())}catch(_){continue}
-      }
-      if(typeof v==='string' && /^[{"\[]/.test(v.trim()))try{v=JSON.parse(v)}catch(_){continue}
-      if(v&&typeof v==='object')v=v['auth:token']||v['auth%3Atoken']||v.token?.access_token||v.auth?.token?.access_token||v.data?.token?.access_token||v.access_token||v.accessToken||v.data?.access_token||v.tokens?.access||v.token;
-      if(typeof v!=='string')continue;
-      v=v.trim().replace(/^Authorization:\s*(?=Bearer\s)/i,'').replace(/^Bearer\s+/i,'').trim();
-      if(v.length>=12&&v.length<=8192&&/^[A-Za-z0-9._~+/=-]+$/.test(v))return v;
-    }
-    return '';
+    let v=values?.session;
+    if(typeof v!=='string')return '';
+    v=v.trim();
+    // A named cookie may be URI encoded. Only accept a single bearer credential.
+    const pair=v.match(/(?:^|;\s*)(?:auth:|auth%3a)token\s*=\s*([^;]+)/i)
+      ||v.match(/(?:^|;\s*)(?:token|access_token)\s*=\s*([^;]+)/i);
+    if(pair)v=pair[1].trim();
+    try{
+      if(v.includes('%'))v=decodeURIComponent(v).trim();
+      if(/^[{"]/.test(v))v=JSON.parse(v);
+    }catch(_){return ''}
+    if(v&&typeof v==='object')v=v['auth:token']||v['auth%3Atoken']||v.token?.access_token||v.auth?.token?.access_token||v.data?.token?.access_token||v.access_token||v.accessToken||v.data?.access_token||v.tokens?.access||v.token;
+    if(typeof v!=='string')return '';
+    v=v.trim().replace(/^Authorization:\s*(?=Bearer\s)/i,'').replace(/^Bearer\s+/i,'').trim();
+    return v.length>=12&&v.length<=8192&&/^[A-Za-z0-9._~+/-]+=*$/.test(v)?v:'';
   }
   function savedSession(ctx){
     const manual=ctx.store?.get('session','');
@@ -73,13 +70,12 @@
   async function siteSession(ctx){
     if(!ctx.cookies?.get)return '';
     const jar=await ctx.cookies.get(home+'/');
-    for(const key of ['auth:token','auth%3Atoken','auth%3atoken','token']){
-      const v=jar?.[key];
-      if(!v)continue;
-      const token=sessionFrom({session:v});
-      if(token)return token;
-    }
-    return '';
+    if(!jar)return '';
+    const has=name=>Object.prototype.hasOwnProperty.call(jar,name);
+    if(['auth:logout','auth%3Alogout','auth%3alogout'].some(has))return '';
+    const key=['auth:token','auth%3Atoken','auth%3atoken'].find(has);
+    if(key)return sessionFrom({session:jar[key]});
+    return jar.user&&!has('auth:user')&&!has('auth%3Auser')?sessionFrom({session:jar.token}):'';
   }
   async function currentSession(ctx){
     return savedSession(ctx)||await siteSession(ctx);
@@ -87,43 +83,29 @@
   function authHeaders(token){
     return token?{...headers,Authorization:'Bearer '+token}:headers;
   }
+  // Only retry read requests on the site's own HTTPS API. Never follow redirects
+  // carrying the session, and never retry a rejected credential.
   async function apiGet(ctx,url,token,profile=false){
-    const baseOpts={followRedirects:false,timeout:profile?10000:12000};
+    const opts={headers:authHeaders(token),followRedirects:false,mode:'native',timeout:profile?10000:12000};
     const fallback=url.startsWith('https://api.remanga.org/api/');
     const siteUrl=fallback?home+url.slice('https://api.remanga.org'.length):url;
     const mainFirst=fallback&&ctx.config?.useSiteApi===true;
-    const tryReq=(target,withAuth,mode='auto')=>ctx.http.get(target,{
-      ...baseOpts,
-      headers:withAuth?authHeaders(token):headers,
-      mode
-    });
     let res;
     try{
-      res=await tryReq(mainFirst?siteUrl:url,!!token,'auto');
+      res=await ctx.http.get(mainFirst?siteUrl:url,opts);
     }catch(e){
       if(!fallback||!['NETWORK','TIMEOUT'].includes(e?.code))throw e;
     }
-    const needFallback=fallback&&(!res||[0,403,408,429,500,502,503,504].includes(res.status)||
-      (res.ok&&typeof res.body==='string'&&/^\s*</.test(res.body)));
-    if(needFallback){
-      const alt=mainFirst?url:siteUrl;
-      try{
-        const altRes=await tryReq(alt,!!token,'auto');
-        if(altRes?.ok||!res)res=altRes;
-      }catch(_){}
-    }
-    if(fallback&&(!res||(!res.ok&&token&&[401,403].includes(res.status)))){
-      try{
-        const guestRes=await tryReq(mainFirst?url:siteUrl,false,'auto');
-        if(guestRes?.ok)res=guestRes;
-      }catch(_){}
+    if(fallback&&(!res||[0,408,500,502,503,504].includes(res.status)||
+       (res.ok&&typeof res.body==='string'&&/^\s*</.test(res.body)))){
+      res=await ctx.http.get(mainFirst?url:siteUrl,opts);
     }
     if(!res?.ok){
       const status=res?.status||0;
-      if(profile&&[401,403,404,302].includes(status))return null;
+      if(profile&&status===401)return null;
       if(status===403){
         if(!token)fail('Для этого раздела требуется вход или разрешение ReManga.','LOGIN_REQUIRED');
-        fail('ReManga ограничила доступ (HTTP 403). Проверьте токен или сессию на сайте.','BLOCKED');
+        fail('ReManga ограничила доступ. Проверьте разрешения аккаунта на сайте.','BLOCKED');
       }
       fail('HTTP '+status,status===401?'LOGIN_REQUIRED':status===404?'NOT_FOUND':'HTTP');
     }
@@ -132,29 +114,23 @@
   }
   async function verify(ctx,token){
     if(!token)return null;
-    for(const endpoint of [authUrl,'https://api.remanga.org/api/users/current/',home+'/api/v2/users/current/']){
-      try{
-        const obj=await apiGet(ctx,endpoint,token,true);
-        if(!obj)continue;
-        const data=payload(obj),user=data?.user?.id?data.user:data?.id?data:data?.profile||data;
-        if(user?.id||user?.user_id||user?.username||user?.nickname||user?.login){
-          return {name:String(user.username||user.nickname||user.name||user.login||meta.name)};
-        }
-      }catch(_){}
-    }
-    return null;
+    const obj=await apiGet(ctx,authUrl,token,true);
+    if(!obj)return null;
+    const data=payload(obj),user=data?.user?.id?data.user:data?.id?data:data?.profile||data;
+    if(!/^[1-9][0-9]*$/.test(String(user?.id??user?.user_id??'')))fail('ReManga вернула профиль без идентификатора.','PARSE');
+    return {name:String(user.username||user.nickname||user.name||user.login||meta.name)};
   }
   const account={
     type:'session',required:false,title:'Вход в '+meta.name,
-    hint:'Открытый каталог доступен без входа. Для тайтлов 18+ войдите в аккаунт с доступом на ReManga. Используйте сайт или токен доступа. Не вводите пароль.',
+    hint:'Войдите через сайт и нажмите «Готово». Для ручного входа используйте действующий токен доступа ReManga. Пароль сюда не вводите. Перед сменой аккаунта выйдите из текущего.',
     loginDomains:lib?['auth.hentaicdn.org','auth.lib.social']:[],
-    loginUrl:home+'/',cookieUrl:home+'/',localStorageKeys:keys,
+    loginUrl:home+'/auth?no-ads=1',cookieUrl:home+'/',localStorageKeys:[],
     fields:[{key:'session',label:'Токен доступа своей сессии',secret:true}],
     async login(values){
       const token=sessionFrom(values);
       if(!token)fail('Не удалось прочитать токен. Вставьте только значение токена доступа.','CONFIG');
       const user=await verify(this,token);
-      if(!user)fail('ReManga не подтвердила профиль. Проверьте срок действия токена или войдите через сайт.','LOGIN_REQUIRED');
+      if(!user)fail('ReManga отклонила токен (401). Войдите через сайт или обновите токен.','LOGIN_REQUIRED');
       this.store.set('session',token);this.store.set('manualConfirmed',true);
       this.store.set('justVerified',{time:Date.now(),name:user.name});
       await this.store.flush();
