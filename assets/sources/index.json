@@ -45,6 +45,17 @@
       "category": "doujin",
       "description": "Манга и манхва",
       "file": "remanga.js"
+    },
+    {
+      "key": "remangaru",
+      "name": "ReManga · реманга.орг",
+      "version": "0.0.1",
+      "minAppVersion": "0.13.6",
+      "apiVersion": 2,
+      "type": "comic",
+      "category": "doujin",
+      "description": "Отдельный вход через реманга.орг",
+      "file": "remangaru.js"
     }
   ]
 }
