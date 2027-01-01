@@ -3,7 +3,7 @@
   const meta={
     "key": "remanga",
     "name": "ReManga",
-    "version": "0.0.15",
+    "version": "0.0.16",
     "minAppVersion": "0.13.6",
     "apiVersion": 2,
     "type": "comic",
@@ -85,20 +85,35 @@
   }
   // Only retry read requests on the site's own HTTPS API. Never follow redirects
   // carrying the session, and never retry a rejected credential.
-  async function apiGet(ctx,url,token,profile=false){
-    const opts={headers:authHeaders(token),followRedirects:false,mode:'native',timeout:profile?10000:12000};
-    const fallback=url.startsWith('https://api.remanga.org/api/');
-    const siteUrl=fallback?home+url.slice('https://api.remanga.org'.length):url;
-    const mainFirst=fallback&&ctx.config?.useSiteApi===true;
-    let res;
-    try{
-      res=await ctx.http.get(mainFirst?siteUrl:url,opts);
-    }catch(e){
-      if(!fallback||!['NETWORK','TIMEOUT'].includes(e?.code))throw e;
+  async function apiGet(ctx,url,token,profile=false,route){
+    const canSwitch=url.startsWith(homeApi+'/');
+    const alternate=home+url.slice('https://api.remanga.org'.length);
+    const routes=!canSwitch?[url]:(route==='site'||(route!=='api'&&ctx.config?.useSiteApi===true))?[alternate,url]:[url,alternate];
+    let res,networkFailure;
+    for(const target of routes){
+      try{
+        res=await ctx.http.get(target,{headers:authHeaders(token),followRedirects:false,
+          mode:'native',timeout:target===routes[0]&&canSwitch?8500:10000});
+        networkFailure=null;
+      }catch(e){
+        if(!['NETWORK','TIMEOUT'].includes(e?.code))throw e;
+        networkFailure=e;
+        continue;
+      }
+      if(![0,408,500,502,503,504].includes(res.status)&&
+         !(res.ok&&typeof res.body==='string'&&/^\s*</.test(res.body)))break;
     }
-    if(fallback&&(!res||[0,408,500,502,503,504].includes(res.status)||
-       (res.ok&&typeof res.body==='string'&&/^\s*</.test(res.body)))){
-      res=await ctx.http.get(mainFirst?url:siteUrl,opts);
+    if(networkFailure){
+      // The host strips Authorization in browser mode. Never downgrade a session.
+      if(token||profile||!url.startsWith(api+'/search/')||
+         ['PRIVATE_ADDRESS','PROXY'].includes(networkFailure.diagnostics?.reason))throw networkFailure;
+      try{
+        res=await ctx.http.get(alternate,{mode:'browser',origin:home,timeout:6500,
+          headers:{Accept:'application/json','x-client-name':'web'}});
+      }catch(e){
+        if(['UNSUPPORTED','NETWORK','TIMEOUT'].includes(e?.code))throw networkFailure;
+        throw e;
+      }
     }
     if(!res?.ok){
       const status=res?.status||0;
@@ -111,6 +126,23 @@
     }
     try{return typeof res.body==='string'?JSON.parse(res.body):res.body}
     catch(_){fail('Вместо JSON пришла веб-страница. Проверьте доступ к сайту.')}
+  }
+  // Probe the exact profile path without adding a bearer. Report only allowlisted facts.
+  async function probe(origin){
+    try{
+      const r=await this.http.get(origin+'/api/v2/users/current/',{
+        mode:'native',headers,followRedirects:false,timeout:8500});
+      const status=Number(r.status);
+      if(!Number.isInteger(status)||status<100||status>599)return 'нет HTTP';
+      if(typeof r.body==='string'&&/^\s*</.test(r.body))return status+' HTML';
+      if(status===401)return '401 · сервер на связи';
+      return 'HTTP '+status;
+    }catch(e){
+      if(e?.code==='CANCELLED')throw e;
+      const reason=e?.diagnostics?.reason;
+      if(['DNS','CONNECTION','RECEIVE_TIMEOUT','PRIVATE_ADDRESS','PROXY','TLS_CERTIFICATE','TLS_HANDSHAKE'].includes(reason))return reason;
+      return ['NETWORK','TIMEOUT','BLOCKED','CONFIG','CONFIRM_REQUIRED'].includes(e?.code)?e.code:'ошибка';
+    }
   }
   async function verify(ctx,token){
     if(!token)return null;
@@ -167,9 +199,9 @@
       await this.cookies.clear(api+'/');
     }
   };
-  async function request(ctx,path,legacy=false){
+  async function request(ctx,path,legacy=false,route){
     const token=await currentSession(ctx);
-    try{return await apiGet(ctx,(legacy&&!lib?homeApi:api)+path,token)}
+    try{return await apiGet(ctx,(legacy&&!lib?homeApi:api)+path,token,false,route)}
     catch(e){
       if(e.code==='LOGIN_REQUIRED'||(lib&&!token&&path.includes('/chapter?')&&e.code==='NOT_FOUND'))
         fail('Откройте «Аккаунт сайта», войдите и повторите действие.','LOGIN_REQUIRED');
@@ -289,7 +321,7 @@
     const filters=await queryFilters(ctx,req?.filters||req?.options||{});
     const path=lib?'/manga?site_id[]=4&page='+page+(q?'&q='+enc(q):'&sort_by='+(sort==='popular'?'views':'last_chapter_at')+'&sort_type=desc'):
       (q&&!filters?'/search/?field=titles&query='+enc(q):'/search/catalog/?'+(q?'search='+enc(q):'ordering='+(sort==='popular'?'-views':'-chapter_date')))+'&count=30&page='+page;
-    const j=await request(ctx,path+filters),rows=list(j);
+    const j=await request(ctx,path+filters,false,(req?.filters||req?.options)?.route),rows=list(j);
     const items=rows.filter(o=>!lib||Number(o.site_id??o.site??4)===4).map(card);
     return {items,page,hasNext:rows.length>0&&more(j,page,rows.length,lib?60:30)};
   }
@@ -326,11 +358,16 @@
     if(!result.size)fail('Нет доступных открытых глав.','UNSUPPORTED');
     return [...result.values()].sort((a,b)=>a.order-b.order||a.n-b.n).map(({id,title})=>({id,title}));
   }
+  options.unshift({key:'route',label:'Связь с ReManga · сервер каталога',type:'select',dynamic:true,values:[],default:''});
   Park.register({...base,account,imageHeaders,homepage:home,domains:['remanga.org','api.remanga.org'],
     settings:[{key:'useSiteApi',label:'Подключаться сначала к remanga.org вместо api.remanga.org',type:'switch',default:false}],
     feeds:[...base.feeds,{key:'popular',label:'Популярное'}].map(feed=>({...feed,options})),
     searchFilters:options,
-    ...(lib?{filterOptions(){return folders(this)}}:{}),
+    async filterOptions(){
+      return [{value:'auto',label:'Авто · проверка без токена'},
+        {value:'api',label:'api.remanga.org · '+await probe.call(this,'https://api.remanga.org')},
+        {value:'site',label:'remanga.org · '+await probe.call(this,home)}];
+    },
     feed(key,req){return catalog(this,req,key)},
     search(req){return catalog(this,req,'latest')},
     async detail(value){
